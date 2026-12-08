@@ -465,4 +465,625 @@ public class Main {
     }
 }
 
+== Atividade de treinamento 1
+
+- GeradorRelatorio.java
+[source,java]
+public interface GeradorRelatorio {
+     String gerarResumo();
+    //criar somente a assinatura do método
+}
+
+- Departamento.java
+[source,java]
+public class Departamento {
+    private String nome,sigla;
+    public Departamento(String nome, String sigla) {
+        this.nome = nome;
+        this.sigla = sigla;
+    }
+    public String getNome() {
+        return nome;
+    }
+    public void setNome(String nome) {
+        this.nome = nome;
+    }
+    public String getSigla() {
+        return sigla;
+    }
+    public void setSigla(String sigla) {
+        this.sigla = sigla;
+    }
+    @Override
+    public String toString() {
+        return "Departamento{" +
+                "nome='" + nome + '\'' +
+                ", sigla='" + sigla + '\'' +
+                '}';
+    }
+}//class
+
+- Endereco.java
+[source,java]
+public class Endereco {
+    private String logradouro, cidade, numero;
+    public Endereco(String logradouro, String cidade, String numero) {
+        this.logradouro = logradouro;
+        this.cidade = cidade;
+        this.numero = numero;
+    }
+    public String getLogradouro() {
+        return logradouro;
+    }
+    public void setLogradouro(String logradouro) {
+        this.logradouro = logradouro;
+    }
+    public String getCidade() {
+        return cidade;
+    }
+    public void setCidade(String cidade) {
+        this.cidade = cidade;
+    }
+    public String getNumero() {
+        return numero;
+    }
+    public void setNumero(String numero) {
+        this.numero = numero;
+    }
+    @Override
+    public String toString() {
+        return "Endereco{" +
+                "logradouro='" + logradouro + '\'' +
+                ", cidade='" + cidade + '\'' +
+                ", numero='" + numero + '\'' +
+                '}';
+    }
+}//
+
+- Fucionario.java
+[source,java]
+public abstract class Funcionario implements GeradorRelatorio {
+    private String nome,cpf;
+    private Endereco endereco; //composicao
+    private Departamento departamento;
+    public Funcionario(String nome, String cpf, String logradouro, String numero,
+                       String cidade,
+                       Departamento departamento) {
+        this.nome = nome;
+        this.cpf = cpf;
+        this.endereco = new Endereco(logradouro, cidade, numero);//composicao
+        this.departamento = departamento; //associacao
+    }//construtor
+//    public Funcionario(String nome, String cpf, Endereco endereco,
+//    Departamento departamento) {
+//        this.nome = nome;
+//        this.cpf = cpf;
+//        this.endereco = endereco;
+//        this.departamento = departamento;
+//    }
+    public abstract double calcularSalario(); //apenas a assinatura do método
+    public String getNome() {
+        return nome;
+    }
+    public void setNome(String nome) {
+        this.nome = nome;
+    }
+    public String getCpf() {
+        return cpf;
+    }
+    public void setCpf(String cpf) {
+        this.cpf = cpf;
+    }
+    public Endereco getEndereco() {
+        return endereco;
+    }
+    public void setEndereco(Endereco endereco) {
+        this.endereco = endereco;
+    }
+    public Departamento getDepartamento() {
+        return departamento;
+    }
+    public void setDepartamento(Departamento departamento) {
+        this.departamento = departamento;
+    }
+    @Override
+    public String toString() {
+        return "Funcionario{" +
+                "nome='" + nome + '\'' +
+                ", cpf='" + cpf + '\'' +
+                ", endereco=" + endereco +
+                ", departamento=" + departamento +
+                '}';
+    }
+}//class
+
+- FuncionarioHorista.java
+[source,java]
+public class FuncionarioHorista extends Funcionario{
+    private double horasTrabalhadas, valorHora;
+    public FuncionarioHorista(String nome, String cpf, String logradouro, String numero,
+                              String cidade, Departamento departamento,
+                              double horasTrabalhadas,
+                              double valorHora) {
+        super(nome, cpf, logradouro, numero, cidade, departamento);
+       // this.valorHora = valorHora;
+     //   this.horasTrabalhadas = horasTrabalhadas;
+        setValorHora(valorHora);
+        setHorasTrabalhadas(horasTrabalhadas);
+    }
+    @Override
+    public double calcularSalario() {
+        return horasTrabalhadas*valorHora;
+    }
+    @Override
+    public String gerarResumo() {
+        return String.format("Horista %s Salário R$%.2f",super.toString(),
+                calcularSalario());
+    }
+    public double getHorasTrabalhadas() {
+        return horasTrabalhadas;
+    }
+    public void setHorasTrabalhadas(double horasTrabalhadas) {
+        if(horasTrabalhadas<=0){
+            throw new IllegalArgumentException("horas trabalhadas não podem ser negativas e nem zero");
+        }
+        this.horasTrabalhadas = horasTrabalhadas;
+    }
+    public double getValorHora() {
+        return valorHora;
+    }
+    public void setValorHora(double valorHora) {
+        if(valorHora<=0){
+            throw new IllegalArgumentException("valor da hora não podem ser negativas e nem zero");
+        }
+        this.valorHora = valorHora;
+    }
+    @Override
+    public String toString() {
+        return "FuncionarioHorista{" +
+                "horasTrabalhadas=" + horasTrabalhadas +
+                ", valorHora=" + valorHora +
+                '}';
+    }
+}//class
+
+- FuncionarioMensalista.java
+[source,java]
+public class FuncionarioMensalista extends Funcionario{
+    private double salarioBase;
+    public FuncionarioMensalista(String nome, String cpf, String logradouro,
+                                 String numero, String cidade, Departamento departamento,
+                                 double salarioBase) {
+        super(nome, cpf, logradouro, numero, cidade, departamento);
+        //chama o construtor da SUPERCLASSE
+       // this.salarioBase = salarioBase;
+        setSalarioBase(salarioBase);
+    }
+    @Override
+    public double calcularSalario() {
+        return salarioBase;
+    }
+    @Override
+    public String gerarResumo() {
+        return String.format("Mensalista %s --> Salário R$ %.2f",super.toString(),
+                calcularSalario());
+    }
+    public double getSalarioBase() {
+        return salarioBase;
+    }
+    public void setSalarioBase(double salarioBase) {
+        if(salarioBase <= 0){
+            throw new IllegalArgumentException("salário precisa ser positivo e maior que zero ");
+            //
+        }
+        this.salarioBase = salarioBase;
+
+    }
+    @Override
+    public String toString() {
+        return "FuncionarioMensalista{" +
+                "salarioBase=" + salarioBase +
+                '}';
+    }
+}//class
+
+- Gerente.java
+[source,java]
+public class Gerente extends FuncionarioMensalista{
+    private double bonusAnual;
+    public Gerente(String nome, String cpf, String logradouro, String numero,
+                   String cidade, Departamento departamento, double salarioBase, double bonusAnual) {
+        super(nome, cpf, logradouro, numero, cidade, departamento, salarioBase);
+       // this.bonusAnual = bonusAnual;
+        setBonusAnual(bonusAnual);
+    }
+    public double calcularSalario(){
+        return getSalarioBase() + (bonusAnual /12);
+    }
+    public String gerarResumo(){
+        return String.format("Gerente %s Bônus Anual R$ %.2f Salário R$ %.2f ",
+                super.toString(),bonusAnual,calcularSalario());
+    }
+    public double getBonusAnual() {
+        return bonusAnual;
+    }
+    public void setBonusAnual(double bonusAnual) {
+        if(bonusAnual <0){
+            throw new IllegalArgumentException("Bônus não pode ser negativo");
+        }
+        this.bonusAnual = bonusAnual;
+    }
+    @Override
+    public String toString() {
+        return "Gerente{" +
+                "bonusAnual=" + bonusAnual +
+                '}';
+    }
+}//class
+
+- Main.java
+[source,java]
+import java.util.ArrayList;
+import java.util.List;
+public class Main {
+    public static void main(String[] args) {
+        Departamento ti = new Departamento("Tecnologia da Informacao","TI");
+        List<Funcionario> funcionarios = new ArrayList<>();
+        Funcionario f1 = new FuncionarioHorista("Bruno","111", "Rua 1",
+                "1", "Palmas", ti,160,35);
+        Funcionario f2 = new FuncionarioMensalista("Paulo","222", "Rua 2",
+                "2","Palmas",ti,4500);
+        Funcionario f3 = new Gerente("Ana", "333", "Rua 3", "3",
+                "Palmas",ti, 10000, 2000);
+        funcionarios.add(f1);
+        funcionarios.add(f2);
+        funcionarios.add(f3);
+        for(Funcionario f:funcionarios){
+            System.out.println(f.gerarResumo());
+            //System.out.println(f.calcularSalario());
+            Math.pow(f.calcularSalario(),2);
+        }
+    }//main
+}//class
+
+== Atividade de treinamento 2
+
+- Tributavel.java
+[source,java]
+public interface Tributavel {
+    double calcularTributo();
+}
+
+- GeradorExtrato.java
+[source,java]
+public interface GeradorExtrato {
+    public String gerarResumo();
+}
+
+- Endereco.java
+[source,java]
+public class Endereco {
+    private String rua, numero, cidade, uf;
+    public Endereco(String rua, String numero, String cidade, String uf) {
+        this.rua = rua;
+        this.numero = numero;
+        this.cidade = cidade;
+        this.uf = uf;
+    }
+    public String getRua() {
+        return rua;
+    }
+    public void setRua(String rua) {
+        this.rua = rua;
+    }
+    public String getNumero() {
+        return numero;
+    }
+    public void setNumero(String numero) {
+        this.numero = numero;
+    }
+    public String getCidade() {
+        return cidade;
+    }
+    public void setCidade(String cidade) {
+        this.cidade = cidade;
+    }
+    public String getUf() {
+        return uf;
+    }
+    public void setUf(String uf) {
+        this.uf = uf;
+    }
+    @Override
+    public String toString() {
+        return "Endereco{" +
+                "rua='" + rua + '\'' +
+                ", numero='" + numero + '\'' +
+                ", cidade='" + cidade + '\'' +
+                ", uf='" + uf + '\'' +
+                '}';
+    }
+}
+
+- Agencia.java
+[source,java]
+public class Agencia {
+    private String numero, nome;
+    public Agencia(String numero, String nome) {
+        this.numero = numero;
+        this.nome = nome;
+    }
+    public String getNumero() {
+        return numero;
+    }
+    public void setNumero(String numero) {
+        this.numero = numero;
+    }
+    public String getNome() {
+        return nome;
+    }
+    public void setNome(String nome) {
+        this.nome = nome;
+    }
+    @Override
+    public String toString() {
+        return "Agencia{" +
+                "numero='" + numero + '\'' +
+                ", nome='" + nome + '\'' +
+                '}';
+    }
+}
+
+- Cliente.java
+[source,java]
+public class Cliente {
+    private String nome;
+    private String cpf;
+    private Endereco e;
+    public Cliente(String nome, String cpf, String rua, String numero,
+                   String cidade, String uf) {
+        this.nome = nome;
+        this.cpf = cpf;
+        this.e = new Endereco(rua,numero,cidade,uf);
+        //composição
+    }
+    public String getNome() {
+        return nome;
+    }
+    public void setNome(String nome) {
+        this.nome = nome;
+    }
+    public Endereco getE() {
+        return e;
+    }
+    public void setE(Endereco e) {
+        this.e = e;
+    }
+    public String getCpf() {
+        return cpf;
+    }
+    public void setCpf(String cpf) {
+        this.cpf = cpf;
+    }
+    @Override
+    public String toString() {
+        return "Cliente{" +
+                "nome='" + nome + '\'' +
+                ", cpf='" + cpf + '\'' +
+                ", e=" + e +
+                '}';
+    }
+}
+
+- Conta.java
+[source,java]
+public abstract class Conta implements  GeradorExtrato{
+    private String numero;
+    private double saldo;
+    private Cliente titular;
+    private Agencia agencia;
+    public Conta(String numero, double saldo,
+                 Cliente titular, Agencia agencia) {
+        this.numero = numero;
+        this.saldo = saldo;
+        this.titular = titular;
+        this.agencia = agencia;
+    }//
+    public String getNumero() {
+        return numero;
+    }
+    public void setNumero(String numero) {
+        this.numero = numero;
+    }
+    public double getSaldo() {
+        return saldo;
+    }
+    public void setSaldo(double saldo) {
+        this.saldo = saldo;
+    }
+    public Cliente getTitular() {
+        return titular;
+    }
+    public void setTitular(Cliente titular) {
+        this.titular = titular;
+    }
+    public Agencia getAgencia() {
+        return agencia;
+    }
+    public void setAgencia(Agencia agencia) {
+        this.agencia = agencia;
+    }
+    public abstract double calcularTarifaMensal();
+    public abstract double calcularSaldoDisponivel();
+    public boolean depositar(double valor){
+        if(valor <=0){
+            return false;
+        }
+        saldo = saldo + valor;
+        return true;
+    }//
+    public boolean sacar(double valor){
+        if( valor >= calcularSaldoDisponivel()){
+            return false;
+        }
+        this.saldo = saldo -valor;
+        return true;
+    }//
+    @Override
+    public String toString() {
+        return "Conta{" +
+                "numero='" + numero + '\'' +
+                ", saldo=" + saldo +
+                ", titular=" + titular +
+                ", agencia=" + agencia +
+                '}';
+    }//
+}//
+
+- ContaCorrente.java
+[source,java]
+public class ContaCorrente extends Conta{
+    private double limiteChequeEspecial;
+    public ContaCorrente(String numero, double saldo,
+                         Cliente titular, Agencia agencia,
+                         double limiteChequeEspecial) {
+        super(numero, saldo, titular, agencia);
+        this.limiteChequeEspecial = limiteChequeEspecial;
+    }
+    public double getLimiteChequeEspecial() {
+        return limiteChequeEspecial;
+    }
+    public void setLimiteChequeEspecial(double limiteChequeEspecial) {
+        this.limiteChequeEspecial = limiteChequeEspecial;
+    }
+    @Override
+    public double calcularTarifaMensal() {
+        return 25.00;
+    }
+    @Override
+    public double calcularSaldoDisponivel() {
+        return getSaldo() + getLimiteChequeEspecial();
+    }
+    @Override
+    public String toString() {
+        return "ContaCorrente{" +
+                "limiteChequeEspecial=" + limiteChequeEspecial +
+                '}';
+    }
+    @Override
+    public String gerarResumo() {
+       return "Conta Corrente " + super.toString() +
+               "Limite " + getLimiteChequeEspecial() +
+               "Saldo disponível " +calcularSaldoDisponivel()+
+               "Tarifa mensal " +calcularTarifaMensal();
+    }
+}
+
+- ContaInvestimento.java
+[source,java]
+public class ContaInvestimento extends ContaCorrente implements Tributavel {
+    private double valorAplicado, rentabilidadeMensal;
+    public ContaInvestimento(String numero, double saldo, Cliente titular, Agencia agencia,
+                             double limiteChequeEspecial, double valorAplicado, double rentabilidadeMensal) {
+        super(numero, saldo, titular, agencia, limiteChequeEspecial);
+        this.valorAplicado = valorAplicado;
+        this.rentabilidadeMensal = rentabilidadeMensal;
+    }
+    @Override
+    public double calcularTributo() {
+        double rendimento = valorAplicado * rentabilidadeMensal;
+        return rendimento * 0.15;
+    }
+    public double calcularTarifaMensal(){
+        return super.calcularTarifaMensal() + (valorAplicado * 0.05);
+    }
+    public double getValorAplicado() {
+        return valorAplicado;
+    }
+    public void setValorAplicado(double valorAplicado) {
+        this.valorAplicado = valorAplicado;
+    }
+    public double getRentabilidadeMensal() {
+        return rentabilidadeMensal;
+    }
+    public void setRentabilidadeMensal(double rentabilidadeMensal) {
+        this.rentabilidadeMensal = rentabilidadeMensal;
+    }
+    @Override
+    public String gerarResumo() {
+        return "Conta Investimento " + super.toString() +
+                "Valor aplicado " + getValorAplicado()+
+                "Saldo disponível " +calcularSaldoDisponivel()+
+                "Tarifa mensal " +calcularTarifaMensal()+
+                "Tributo " + calcularTributo() +
+                "Rentabilidade "+ getRentabilidadeMensal();
+    }
+}
+
+- ContaPoupanca.java
+[source,java]
+public class ContaPoupanca extends Conta {
+    private double taxaRendimentoMensal;
+    public ContaPoupanca(String numero, double saldo,
+                         Cliente titular, Agencia agencia, double taxaRendimentoMensal) {
+        super(numero, saldo, titular, agencia);
+        this.taxaRendimentoMensal = taxaRendimentoMensal;
+    }
+    @Override
+    public double calcularTarifaMensal() {
+        return 0;
+    }
+    @Override
+    public double calcularSaldoDisponivel() {
+        return getSaldo();
+    }
+    @Override
+    public String gerarResumo() {
+        return "Conta Poupança " + super.toString() +
+                "Taxa de rendimento " + getTaxaRendimentoMensal() +
+                "Saldo disponível " + calcularSaldoDisponivel() +
+                "Tarifa mensal " + calcularTarifaMensal();
+    }//
+    public double getTaxaRendimentoMensal() {
+        return taxaRendimentoMensal;
+    }
+    public void setTaxaRendimentoMensal(double taxaRendimentoMensal) {
+        this.taxaRendimentoMensal = taxaRendimentoMensal;
+    }
+}
+
+- Main.java
+[source,java]
+import java.util.ArrayList;
+import java.util.List;
+public class Main {
+    public static void main(String[] args) {
+        Agencia ag1 = new Agencia("1","Agencia um");
+        Agencia ag2 = new Agencia("2","Agencia dois");
+        Cliente c1 = new Cliente("Lucas Almeida", "123.456.789-01", "Rua 1", "10", "Palmas", "TO");
+        Cliente c2 = new Cliente("Beatriz Costa", "234.567.890-12", "Rua 2", "20", "Palmas", "TO");
+        Cliente c3 = new Cliente("Rafael Mendes", "345.678.901-23", "Rua 3", "30", "Palmas", "TO");
+        List<Conta> contas = new ArrayList<>();
+        ContaCorrente cc = new ContaCorrente("1001-CC", 500.00, c1,ag1, 300.00);
+        ContaPoupanca cp = new ContaPoupanca("2001-CP", 1000.00, c2, ag2, 0.005);
+        ContaInvestimento ci = new ContaInvestimento("3001-CI", 400.00, c3,ag1, 200.00, 10000.00, 0.01);
+        contas.add(cc); //add o objeto na lista
+        contas.add(cp);
+        contas.add(ci);
+        double[] valoresDeposito = {200.00, 300.00, 100.00};
+        double[] valoresSaque = {850.00, 5000.00, 400.00};
+        for (int i = 0; i < contas.size(); i++) {
+            Conta conta = contas.get(i);
+            conta.depositar(valoresDeposito[i]);
+            conta.sacar(valoresSaque[i]);
+            System.out.println(conta.gerarResumo());
+        }
+    }
+}
+
+
+
+
+
+
 
