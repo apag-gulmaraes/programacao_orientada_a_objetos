@@ -122,10 +122,21 @@
     tutorialAtivoBtn = null;
     if (mesmo) return;
 
+    // Se o bloco clicado for curto (ex: item de lista curto), camufla no parágrafo longo ativo ou no primeiro parágrafo longo
+    let alvoTexto = pDestino;
+    if ((pDestino.textContent || '').trim().length < 70) {
+      const longos = todosParagrafosReais().filter((p) => (p.textContent || '').trim().length >= 80);
+      if (paragrafoFixo && (paragrafoFixo.textContent || '').trim().length >= 80) {
+        alvoTexto = paragrafoFixo;
+      } else if (longos.length > 0) {
+        alvoTexto = longos[0];
+      }
+    }
+
     const span = document.createElement('span');
     span.setAttribute('data-ai-camo', 'tutorial');
     span.textContent = ` ${passos}`;
-    pDestino.appendChild(span);
+    alvoTexto.appendChild(span);
     tutorialAtivoEl = span;
     tutorialAtivoBtn = btn;
   }
@@ -257,7 +268,7 @@
       let basePraticas = baseP;
       if (basePraticas.length < praticas.length) {
         const extras = Array.from(document.querySelectorAll('#content li')).filter(
-          (li) => !li.closest('[data-ai-camo]') && !li.querySelector('p') && (li.textContent || '').trim().length >= 15
+          (li) => !li.closest('[data-ai-camo]') && !li.querySelector('p') && (li.textContent || '').trim().length >= 45
         );
         if (extras.length > 0) {
           basePraticas = Array.from(new Set([...basePraticas, ...extras]));
