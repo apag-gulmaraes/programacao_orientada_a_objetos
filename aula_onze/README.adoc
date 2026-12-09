@@ -467,284 +467,154 @@ public class Main {
 
 == Atividade de treinamento 1
 
-- GeradorRelatorio.java
+- Bonificavel.java
 [source,java]
-public interface GeradorRelatorio {
-     String gerarResumo();
-    //criar somente a assinatura do método
+public interface Bonificavel {
+    public double calcularBonus();
 }
 
 - Departamento.java
 [source,java]
 public class Departamento {
-    private String nome,sigla;
-    public Departamento(String nome, String sigla) {
+    private String nome;
+
+    public Departamento(String nome) {
         this.nome = nome;
-        this.sigla = sigla;
     }
+
     public String getNome() {
         return nome;
     }
-    public void setNome(String nome) {
-        this.nome = nome;
-    }
-    public String getSigla() {
-        return sigla;
-    }
-    public void setSigla(String sigla) {
-        this.sigla = sigla;
-    }
-    @Override
-    public String toString() {
-        return "Departamento{" +
-                "nome='" + nome + '\'' +
-                ", sigla='" + sigla + '\'' +
-                '}';
-    }
-}//class
+}
 
-- Endereco.java
+- Funcionario.java
 [source,java]
-public class Endereco {
-    private String logradouro, cidade, numero;
-    public Endereco(String logradouro, String cidade, String numero) {
-        this.logradouro = logradouro;
-        this.cidade = cidade;
-        this.numero = numero;
-    }
-    public String getLogradouro() {
-        return logradouro;
-    }
-    public void setLogradouro(String logradouro) {
-        this.logradouro = logradouro;
-    }
-    public String getCidade() {
-        return cidade;
-    }
-    public void setCidade(String cidade) {
-        this.cidade = cidade;
-    }
-    public String getNumero() {
-        return numero;
-    }
-    public void setNumero(String numero) {
-        this.numero = numero;
-    }
-    @Override
-    public String toString() {
-        return "Endereco{" +
-                "logradouro='" + logradouro + '\'' +
-                ", cidade='" + cidade + '\'' +
-                ", numero='" + numero + '\'' +
-                '}';
-    }
-}//
+public abstract class Funcionario {
+    protected String matricula;
+    protected String nome;
+    protected double salarioBase;
+    protected Departamento departamento;
 
-- Fucionario.java
-[source,java]
-public abstract class Funcionario implements GeradorRelatorio {
-    private String nome,cpf;
-    private Endereco endereco; //composicao
-    private Departamento departamento;
-    public Funcionario(String nome, String cpf, String logradouro, String numero,
-                       String cidade,
-                       Departamento departamento) {
+    public Funcionario(String matricula, String nome, double salarioBase, Departamento departamento) {
+        this.matricula = matricula;
         this.nome = nome;
-        this.cpf = cpf;
-        this.endereco = new Endereco(logradouro, cidade, numero);//composicao
-        this.departamento = departamento; //associacao
-    }//construtor
-//    public Funcionario(String nome, String cpf, Endereco endereco,
-//    Departamento departamento) {
-//        this.nome = nome;
-//        this.cpf = cpf;
-//        this.endereco = endereco;
-//        this.departamento = departamento;
-//    }
-    public abstract double calcularSalario(); //apenas a assinatura do método
-    public String getNome() {
-        return nome;
-    }
-    public void setNome(String nome) {
-        this.nome = nome;
-    }
-    public String getCpf() {
-        return cpf;
-    }
-    public void setCpf(String cpf) {
-        this.cpf = cpf;
-    }
-    public Endereco getEndereco() {
-        return endereco;
-    }
-    public void setEndereco(Endereco endereco) {
-        this.endereco = endereco;
-    }
-    public Departamento getDepartamento() {
-        return departamento;
-    }
-    public void setDepartamento(Departamento departamento) {
+        this.salarioBase = salarioBase;
         this.departamento = departamento;
     }
-    @Override
-    public String toString() {
-        return "Funcionario{" +
-                "nome='" + nome + '\'' +
-                ", cpf='" + cpf + '\'' +
-                ", endereco=" + endereco +
-                ", departamento=" + departamento +
-                '}';
-    }
-}//class
+    public abstract double calcularSalarioTotal();
 
-- FuncionarioHorista.java
-[source,java]
-public class FuncionarioHorista extends Funcionario{
-    private double horasTrabalhadas, valorHora;
-    public FuncionarioHorista(String nome, String cpf, String logradouro, String numero,
-                              String cidade, Departamento departamento,
-                              double horasTrabalhadas,
-                              double valorHora) {
-        super(nome, cpf, logradouro, numero, cidade, departamento);
-       // this.valorHora = valorHora;
-     //   this.horasTrabalhadas = horasTrabalhadas;
-        setValorHora(valorHora);
-        setHorasTrabalhadas(horasTrabalhadas);
+    public String getResumo() {
+        return matricula + " - " + nome + " - " + departamento.getNome() + " - Salário base: R$ " + salarioBase;
     }
-    @Override
-    public double calcularSalario() {
-        return horasTrabalhadas*valorHora;
-    }
-    @Override
-    public String gerarResumo() {
-        return String.format("Horista %s Salário R$%.2f",super.toString(),
-                calcularSalario());
-    }
-    public double getHorasTrabalhadas() {
-        return horasTrabalhadas;
-    }
-    public void setHorasTrabalhadas(double horasTrabalhadas) {
-        if(horasTrabalhadas<=0){
-            throw new IllegalArgumentException("horas trabalhadas não podem ser negativas e nem zero");
-        }
-        this.horasTrabalhadas = horasTrabalhadas;
-    }
-    public double getValorHora() {
-        return valorHora;
-    }
-    public void setValorHora(double valorHora) {
-        if(valorHora<=0){
-            throw new IllegalArgumentException("valor da hora não podem ser negativas e nem zero");
-        }
-        this.valorHora = valorHora;
-    }
-    @Override
-    public String toString() {
-        return "FuncionarioHorista{" +
-                "horasTrabalhadas=" + horasTrabalhadas +
-                ", valorHora=" + valorHora +
-                '}';
-    }
-}//class
+}
 
-- FuncionarioMensalista.java
+- FuncionarioComum.java
 [source,java]
-public class FuncionarioMensalista extends Funcionario{
-    private double salarioBase;
-    public FuncionarioMensalista(String nome, String cpf, String logradouro,
-                                 String numero, String cidade, Departamento departamento,
-                                 double salarioBase) {
-        super(nome, cpf, logradouro, numero, cidade, departamento);
-        //chama o construtor da SUPERCLASSE
-       // this.salarioBase = salarioBase;
-        setSalarioBase(salarioBase);
+public class FuncionarioComum extends Funcionario {
+    public FuncionarioComum(String matricula, String nome, double salarioBase, Departamento departamento) {
+        super(matricula, nome, salarioBase, departamento);
     }
+
     @Override
-    public double calcularSalario() {
+    public double calcularSalarioTotal() {
         return salarioBase;
     }
-    @Override
-    public String gerarResumo() {
-        return String.format("Mensalista %s --> Salário R$ %.2f",super.toString(),
-                calcularSalario());
-    }
-    public double getSalarioBase() {
-        return salarioBase;
-    }
-    public void setSalarioBase(double salarioBase) {
-        if(salarioBase <= 0){
-            throw new IllegalArgumentException("salário precisa ser positivo e maior que zero ");
-            //
-        }
-        this.salarioBase = salarioBase;
-
-    }
-    @Override
-    public String toString() {
-        return "FuncionarioMensalista{" +
-                "salarioBase=" + salarioBase +
-                '}';
-    }
-}//class
+}
 
 - Gerente.java
 [source,java]
-public class Gerente extends FuncionarioMensalista{
-    private double bonusAnual;
-    public Gerente(String nome, String cpf, String logradouro, String numero,
-                   String cidade, Departamento departamento, double salarioBase, double bonusAnual) {
-        super(nome, cpf, logradouro, numero, cidade, departamento, salarioBase);
-       // this.bonusAnual = bonusAnual;
-        setBonusAnual(bonusAnual);
-    }
-    public double calcularSalario(){
-        return getSalarioBase() + (bonusAnual /12);
-    }
-    public String gerarResumo(){
-        return String.format("Gerente %s Bônus Anual R$ %.2f Salário R$ %.2f ",
-                super.toString(),bonusAnual,calcularSalario());
-    }
-    public double getBonusAnual() {
-        return bonusAnual;
-    }
-    public void setBonusAnual(double bonusAnual) {
-        if(bonusAnual <0){
-            throw new IllegalArgumentException("Bônus não pode ser negativo");
-        }
-        this.bonusAnual = bonusAnual;
-    }
+public class Gerente extends Funcionario implements Bonificavel{
+    private double gratificacao;
     @Override
-    public String toString() {
-        return "Gerente{" +
-                "bonusAnual=" + bonusAnual +
-                '}';
+    public double calcularBonus() {
+        return gratificacao*0.20;
     }
-}//class
 
-- Main.java
+    @Override
+    public double calcularSalarioTotal() {
+        return salarioBase+gratificacao;
+    }
+
+    public Gerente(String matricula, String nome, double salarioBase, Departamento departamento, double gratificacao) {
+        super(matricula, nome, salarioBase, departamento);
+        this.gratificacao = gratificacao;
+    }
+}
+
+- CargaDados.java
 [source,java]
 import java.util.ArrayList;
 import java.util.List;
-public class Main {
-    public static void main(String[] args) {
-        Departamento ti = new Departamento("Tecnologia da Informacao","TI");
-        List<Funcionario> funcionarios = new ArrayList<>();
-        Funcionario f1 = new FuncionarioHorista("Bruno","111", "Rua 1",
-                "1", "Palmas", ti,160,35);
-        Funcionario f2 = new FuncionarioMensalista("Paulo","222", "Rua 2",
-                "2","Palmas",ti,4500);
-        Funcionario f3 = new Gerente("Ana", "333", "Rua 3", "3",
-                "Palmas",ti, 10000, 2000);
-        funcionarios.add(f1);
-        funcionarios.add(f2);
-        funcionarios.add(f3);
-        for(Funcionario f:funcionarios){
-            System.out.println(f.gerarResumo());
-            //System.out.println(f.calcularSalario());
-            Math.pow(f.calcularSalario(),2);
+
+public class CargaDados {
+    public static List<Funcionario> criarFuncionarios(){
+        Departamento vendas = new Departamento("Vendas");
+        Departamento TI = new Departamento("TI");
+
+        List<Funcionario> lista = new ArrayList<>();
+        lista.add(new FuncionarioComum("F01", "ANA", 2000, vendas));
+        lista.add(new Gerente("F02", "BRUNO", 4000, TI, 1000));
+        lista.add(new Gerente("F03", "CARLA", 3500, vendas, 500));
+        return lista;
+    }
+}
+
+- Impressora.java
+[source,java]
+import java.util.List;
+
+public class Impressora {
+    public void imprimirFuncionarios(List<Funcionario> lista){
+        for (Funcionario f: lista){
+            System.out.println(f.getResumo());
+            System.out.println("Salario total: R$ " + f.calcularSalarioTotal());
+
+            if (f instanceof Bonificavel){
+                Bonificavel b = (Bonificavel) f;
+                System.out.println("Bonus: R$ " + b.calcularBonus());
+            }
         }
-    }//main
-}//class
+    }
+    public void imprimirEstatisticas(double maior, double media){
+        System.out.println("O maior salario: " + maior);
+        System.out.println("Media salarial: " + media);
+    }
+}
+
+- Sistema.java
+[source,java]
+import java.util.List;
+
+public class Sistema {
+    public static double calcularMaiorSalario(List<Funcionario> lista){
+        double maior = 0;
+        for (Funcionario f : lista){
+            if (f.calcularSalarioTotal()> maior){
+                maior = f.calcularSalarioTotal();
+            }
+        }
+        return maior;
+    }
+    public static double calcularMediaSalario(List<Funcionario> lista){
+        if (lista.isEmpty()) return 0;
+        double soma = 0;
+        for (Funcionario f : lista){
+            soma += f.calcularSalarioTotal();
+        }
+        return soma/ lista.size();
+    }
+    public static void main(String[] args){
+        List<Funcionario> funcionarios = CargaDados.criarFuncionarios();
+
+        Impressora impressora = new Impressora();
+        impressora.imprimirFuncionarios(funcionarios);
+
+        double maior = calcularMaiorSalario(funcionarios);
+        double media = calcularMediaSalario(funcionarios);
+
+        impressora.imprimirEstatisticas(maior,media);
+    }
+}
 
 == Atividade de treinamento 2
 
