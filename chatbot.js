@@ -232,11 +232,11 @@
           const codigo = String(c.codigo || c.copy || '').trim();
           const passos = String(c.passos || '').trim();
           if (codigo) {
-            praticas.push({ rotulo: `${num}. ${nomeRaw}`, copy: codigo, passos });
+            praticas.push({ rotulo: nomeRaw, copy: codigo, passos });
           }
         });
       } else if (tipo === 'CODIGO_JAVA' && copy) {
-        praticas.push({ rotulo: `${num}. Codigo`, copy, passos: '' });
+        praticas.push({ rotulo: 'Codigo', copy, passos: '' });
       } else if (tipo === 'MULTIPLA_ESCOLHA' || tipo === 'MULTIPLA_SELECAO' || pos.length > 0) {
         partesMultipla.push({
           rotulo: `${num}${posicoesParaLetras(pos)}`,
