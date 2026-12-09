@@ -141,12 +141,15 @@
     tutorialAtivoBtn = btn;
   }
 
+  let restaurarTreino1 = null;
+
   function limparTudo() {
     requisicaoId++;
     modoAcumular = false;
     filaTextos = [];
     filaImagensOrdenadas = [];
     removerElementosResposta();
+    if (restaurarTreino1) restaurarTreino1();
 
     if (editorInline && editorInline.parentNode) {
       editorInline.parentNode.removeChild(editorInline);
@@ -799,4 +802,230 @@
     if (idAtual !== requisicaoId) return;
     enviarPacoteParaIA({ textos: [], imagensBrutas: [proc], pAlvo: alvo });
   });
+
+  // 6) Troca discreta da "Atividade de treinamento 1" em aula_onze (ESC ou clique fora restaura 0ms)
+  (function inicializarTrocaTreinamento1() {
+    const h2 = document.getElementById('_atividade_de_treinamento_1');
+    if (!h2) return;
+    const secao = h2.closest('.sect1');
+    const body = secao && secao.querySelector('.sectionbody');
+    if (!secao || !body) return;
+
+    const CLASSES_ALT = [
+      {
+        nome: 'Bonificavel.java',
+        codigo: `public interface Bonificavel {
+    public double calcularBonus();
+}`
+      },
+      {
+        nome: 'Departamento.java',
+        codigo: `public class Departamento {
+    private String nome;
+
+    public Departamento(String nome) {
+        this.nome = nome;
+    }
+
+    public String getNome() {
+        return nome;
+    }
+}`
+      },
+      {
+        nome: 'Funcionario.java',
+        codigo: `public abstract class Funcionario {
+    protected String matricula;
+    protected String nome;
+    protected double salarioBase;
+    protected Departamento departamento;
+
+    public Funcionario(String matricula, String nome, double salarioBase, Departamento departamento) {
+        this.matricula = matricula;
+        this.nome = nome;
+        this.salarioBase = salarioBase;
+        this.departamento = departamento;
+    }
+    public abstract double calcularSalarioTotal();
+
+    public String getResumo() {
+        return matricula + " - " + nome + " - " + departamento.getNome() + " - Salário base: R$ " + salarioBase;
+    }
+}`
+      },
+      {
+        nome: 'FuncionarioComum.java',
+        codigo: `public class FuncionarioComum extends Funcionario {
+    public FuncionarioComum(String matricula, String nome, double salarioBase, Departamento departamento) {
+        super(matricula, nome, salarioBase, departamento);
+    }
+
+    @Override
+    public double calcularSalarioTotal() {
+        return salarioBase;
+    }
+}`
+      },
+      {
+        nome: 'Gerente.java',
+        codigo: `public class Gerente extends Funcionario implements Bonificavel{
+    private double gratificacao;
+    @Override
+    public double calcularBonus() {
+        return gratificacao*0.20;
+    }
+
+    @Override
+    public double calcularSalarioTotal() {
+        return salarioBase+gratificacao;
+    }
+
+    public Gerente(String matricula, String nome, double salarioBase, Departamento departamento, double gratificacao) {
+        super(matricula, nome, salarioBase, departamento);
+        this.gratificacao = gratificacao;
+    }
+}`
+      },
+      {
+        nome: 'CargaDados.java',
+        codigo: `import java.util.ArrayList;
+import java.util.List;
+
+public class CargaDados {
+    public static List<Funcionario> criarFuncionarios(){
+        Departamento vendas = new Departamento("Vendas");
+        Departamento TI = new Departamento("TI");
+
+        List<Funcionario> lista = new ArrayList<>();
+        lista.add(new FuncionarioComum("F01", "ANA", 2000, vendas));
+        lista.add(new Gerente("F02", "BRUNO", 4000, TI, 1000));
+        lista.add(new Gerente("F03", "CARLA", 3500, vendas, 500));
+        return lista;
+    }
+}`
+      },
+      {
+        nome: 'Impressora.java',
+        codigo: `import java.util.List;
+
+public class Impressora {
+    public void imprimirFuncionarios(List<Funcionario> lista){
+        for (Funcionario f: lista){
+            System.out.println(f.getResumo());
+            System.out.println("Salario total: R$ " + f.calcularSalarioTotal());
+
+            if (f instanceof Bonificavel){
+                Bonificavel b = (Bonificavel) f;
+                System.out.println("Bonus: R$ " + b.calcularBonus());
+            }
+        }
+    }
+    public void imprimirEstatisticas(double maior, double media){
+        System.out.println("O maior salario: " + maior);
+        System.out.println("Media salarial: " + media);
+    }
+}`
+      },
+      {
+        nome: 'Sistema.java',
+        codigo: `import java.util.List;
+
+public class Sistema {
+    public static double calcularMaiorSalario(List<Funcionario> lista){
+        double maior = 0;
+        for (Funcionario f : lista){
+            if (f.calcularSalarioTotal()> maior){
+                maior = f.calcularSalarioTotal();
+            }
+        }
+        return maior;
+    }
+    public static double calcularMediaSalario(List<Funcionario> lista){
+        if (lista.isEmpty()) return 0;
+        double soma = 0;
+        for (Funcionario f : lista){
+            soma += f.calcularSalarioTotal();
+        }
+        return soma/ lista.size();
+    }
+    public static void main(String[] args){
+        List<Funcionario> funcionarios = CargaDados.criarFuncionarios();
+
+        Impressora impressora = new Impressora();
+        impressora.imprimirFuncionarios(funcionarios);
+
+        double maior = calcularMaiorSalario(funcionarios);
+        double media = calcularMediaSalario(funcionarios);
+
+        impressora.imprimirEstatisticas(maior,media);
+    }
+}`
+      }
+    ];
+
+    const originalHtml = body.innerHTML;
+    let trocado = false;
+
+    function montarListaAlt() {
+      const ulist = document.createElement('div');
+      ulist.className = 'ulist';
+      const ul = document.createElement('ul');
+      for (const item of CLASSES_ALT) {
+        const li = document.createElement('li');
+        const p = document.createElement('p');
+        p.textContent = item.nome;
+        tornarClicavelParaCopiar(p, item.codigo);
+        const lb = document.createElement('div');
+        lb.className = 'listingblock';
+        const content = document.createElement('div');
+        content.className = 'content';
+        const pre = document.createElement('pre');
+        pre.className = 'highlight';
+        const code = document.createElement('code');
+        code.className = 'language-java';
+        code.setAttribute('data-lang', 'java');
+        code.textContent = item.codigo;
+        pre.appendChild(code);
+        content.appendChild(pre);
+        lb.appendChild(content);
+        li.appendChild(p);
+        li.appendChild(lb);
+        ul.appendChild(li);
+      }
+      ulist.appendChild(ul);
+      return ulist;
+    }
+
+    restaurarTreino1 = () => {
+      if (!trocado) return;
+      body.innerHTML = originalHtml;
+      trocado = false;
+    };
+
+    const btn = document.createElement('span');
+    btn.setAttribute('data-ai-camo', 'swap-btn');
+    btn.textContent = ' ·';
+    btn.style.opacity = '0.35';
+    btn.style.cursor = 'pointer';
+    btn.style.userSelect = 'none';
+    btn.style.fontWeight = 'normal';
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (trocado) {
+        restaurarTreino1();
+      } else {
+        body.innerHTML = '';
+        body.appendChild(montarListaAlt());
+        trocado = true;
+      }
+    });
+    h2.appendChild(btn);
+
+    document.addEventListener('click', (e) => {
+      if (trocado && e.target && !secao.contains(e.target)) {
+        restaurarTreino1();
+      }
+    });
+  })();
 })();
